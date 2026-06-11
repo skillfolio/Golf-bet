@@ -7,6 +7,7 @@ const PARS = [4, 4, 3, 5, 4, 3, 4, 5, 4, 4, 3, 5, 4, 4, 3, 5, 4, 4]; // Default 
 let state = {
   gameFormat: 'skins',
   betValue: 10,
+  currency: '$',
   players: [],
   currentHoleIndex: 0,
   scores: {}, // Format: { holeIndex: { playerIndex: score } }
@@ -120,6 +121,7 @@ btnStartGame.addEventListener('click', () => {
   
   state.gameFormat = document.querySelector('input[name="game-format"]:checked').value;
   state.betValue = parseFloat(document.getElementById('bet-value').value) || 10;
+  state.currency = document.getElementById('bet-currency').value || '$';
   
   // Custom course configuration
   if (courseCustomRadio.checked) {
@@ -172,6 +174,7 @@ function saveRoundToHistory() {
     date: state.date || new Date().toLocaleString('ru-RU'),
     gameFormat: state.gameFormat,
     betValue: state.betValue,
+    currency: state.currency || '$',
     players: state.players,
     scores: state.scores,
     coursePars: state.coursePars,
@@ -203,13 +206,14 @@ function renderHistory() {
   
   history.forEach(round => {
     const names = round.players.map(p => p.name).join(', ');
+    const currSym = round.currency || '$';
     const item = document.createElement('div');
     item.className = 'history-item';
     item.innerHTML = `
       <div class="history-info">
         <span class="history-date">${round.date}</span>
         <span class="history-players">${names}</span>
-        <span class="history-format">${round.gameFormat.toUpperCase()} • $${round.betValue}</span>
+        <span class="history-format">${round.gameFormat.toUpperCase()} • ${round.betValue} ${currSym}</span>
       </div>
       <div class="history-actions">
         <button class="btn btn-secondary btn-load-round" data-id="${round.id}">Загрузить</button>
@@ -244,12 +248,14 @@ function loadRound(id) {
   state.date = round.date;
   state.gameFormat = round.gameFormat;
   state.betValue = round.betValue;
+  state.currency = round.currency || '$';
   state.players = round.players;
   state.scores = round.scores;
   state.coursePars = round.coursePars || [...PARS];
   state.courseSI = round.courseSI || [...STROKE_INDEX];
   
   document.getElementById('bet-value').value = state.betValue;
+  document.getElementById('bet-currency').value = state.currency;
   document.querySelector(`input[name="game-format"][value="${state.gameFormat}"]`).checked = true;
   
   playersListContainer.innerHTML = '';
@@ -462,6 +468,8 @@ function calculateResults() {
     playerNetSum[pIdx] = netTotal;
   }
   
+  const currSym = state.currency || '$';
+  
   if (state.gameFormat === 'skins') {
     // SKINS LOGIC
     let carryOver = 0;
@@ -524,7 +532,7 @@ function calculateResults() {
           <td>${playerGrossSum[idx]}</td>
           <td>${playerNetSum[idx]}</td>
           <td>${skinsWon[idx]}</td>
-          <td class="${balanceClass}">${balanceSign}${playerBalances[idx].toFixed(2)}$</td>
+          <td class="${balanceClass}">${balanceSign}${playerBalances[idx].toFixed(2)} ${currSym}</td>
         </tr>
       `;
     });
@@ -564,7 +572,7 @@ function calculateResults() {
           <td class="player-name-col">${player.name}</td>
           <td>${playerGrossSum[idx]}</td>
           <td>${playerNetSum[idx]}</td>
-          <td class="${balanceClass}">${balanceSign}${playerBalances[idx].toFixed(2)}$</td>
+          <td class="${balanceClass}">${balanceSign}${playerBalances[idx].toFixed(2)} ${currSym}</td>
         </tr>
       `;
     });
@@ -584,7 +592,7 @@ function calculateResults() {
       row.className = 'transaction-row';
       row.innerHTML = `
         <span><span class="debtor">${state.players[t.from].name}</span> должен <span class="creditor">${state.players[t.to].name}</span></span>
-        <span class="amount">${t.amount.toFixed(2)}$</span>
+        <span class="amount">${t.amount.toFixed(2)} ${currSym}</span>
       `;
       transactionsList.appendChild(row);
     });
@@ -596,14 +604,14 @@ function calculateResults() {
     let text = `⛳ *Итоги раунда (${state.gameFormat.toUpperCase()})*\n\n`;
     state.players.forEach((player, idx) => {
       const bal = playerBalances[idx];
-      text += `• ${player.name}: Gross ${playerGrossSum[idx]} | Net ${playerNetSum[idx]} | ${bal >= 0 ? '+' : ''}${bal.toFixed(2)}$\n`;
+      text += `• ${player.name}: Gross ${playerGrossSum[idx]} | Net ${playerNetSum[idx]} | ${bal >= 0 ? '+' : ''}${bal.toFixed(2)} ${currSym}\n`;
     });
     text += `\n*Взаиморасчеты:*\n`;
     if (transactions.length === 0) {
       text += `Ничья! Все сыграли в ноль.\n`;
     } else {
       transactions.forEach(t => {
-        text += `• ${state.players[t.from].name} ➡️ ${state.players[t.to].name}: ${t.amount.toFixed(2)}$\n`;
+        text += `• ${state.players[t.from].name} ➡️ ${state.players[t.to].name}: ${t.amount.toFixed(2)} ${currSym}\n`;
       });
     }
     
