@@ -45,7 +45,19 @@ const TRANSLATIONS = {
     share_tie: "Ничья! Все сыграли в ноль.",
     preset_name_placeholder: "Название поля (напр. Сколково)",
     save_preset: "Сохранить",
-    enter_preset_name_alert: "Пожалуйста, введи название поля."
+    enter_preset_name_alert: "Пожалуйста, введи название поля.",
+    help_title: "Как пользоваться",
+    help_subtitle: "Руководство по расчету гольф-ставок",
+    help_sec1_title: "1. Настройка раунда",
+    help_sec1_text: "Укажи формат, ставку, валюту и добавь от 2 до 4 игроков с их гандикапами (HCP). Также можно выбрать поле по умолчанию или создать свое с Par и SI для каждой лунки.",
+    help_sec2_title: "2. Форматы ставок",
+    help_skins_desc: "Чистый счет (Net) сравнивается на каждой лунке. Лунку выигрывает только единоличный лидер. При ничьей скин переносится (carry over) дальше, накапливая сумму.",
+    help_nassau_desc: "Три матча в одном: Front 9 (первые 9), Back 9 (вторые 9) и Overall 18 (весь раунд). Включает автоматические прессы (Auto-Press), когда один из игроков отстает на 2 очка.",
+    help_sec3_title: "3. Ввод счета",
+    help_sec3_text: "Вводи количество ударов (Gross) по лункам на экране ввода или переключись на режим «Вся таблица» (18 лунок) для быстрого обзора. Чистый счет (Net) с учетом Pops рассчитывается автоматически.",
+    help_sec4_title: "4. Результаты и шаринг",
+    help_sec4_text: "Алгоритм автоматически минимизирует количество платежей между игроками. Кнопка «Скопировать отчет» копирует текстовую сводку результатов для отправки в мессенджеры.",
+    close_help: "Назад"
   },
   en: {
     setup_title: "Round Setup",
@@ -87,7 +99,19 @@ const TRANSLATIONS = {
     share_tie: "Tie! Everyone finished even.",
     preset_name_placeholder: "Course name (e.g. Pebble Beach)",
     save_preset: "Save",
-    enter_preset_name_alert: "Please enter a course name."
+    enter_preset_name_alert: "Please enter a course name.",
+    help_title: "How to Use",
+    help_subtitle: "Golf payout calculator guide",
+    help_sec1_title: "1. Setup Round",
+    help_sec1_text: "Choose format, bet value, currency, and add 2 to 4 players with their handicaps (HCP). You can use the default course settings or custom set Par and SI for holes.",
+    help_sec2_title: "2. Game Formats",
+    help_skins_desc: "Net scores are compared on each hole. A skin is won only by a single leader. On ties, the skin carries over to the next hole, accumulating the bet value.",
+    help_nassau_desc: "Three matches in one: Front 9, Back 9, and Overall 18. Includes auto-presses whenever a player falls 2 holes down, opening a parallel match.",
+    help_sec3_title: "3. Score Entry",
+    help_sec3_text: "Enter Gross strokes hole-by-hole or toggle 'Full Scorecard' (18 holes) for a fast round view. Net score is calculated automatically based on hole handicap strokes (Pops).",
+    help_sec4_title: "4. Results & Sharing",
+    help_sec4_text: "The algorithm minimizes the number of transactions between players. The 'Copy Report' button copies a clean text summary to your clipboard for easy messaging.",
+    close_help: "Back"
   },
   ja: {
     setup_title: "ラウンド設定",
@@ -129,7 +153,19 @@ const TRANSLATIONS = {
     share_tie: "引き分け！ 全員イーブンで終了しました。",
     preset_name_placeholder: "コース名（例：ペブルビーチ）",
     save_preset: "保存",
-    enter_preset_name_alert: "コース名を入力してください。"
+    enter_preset_name_alert: "コース名を入力してください。",
+    help_title: "使い方ガイド",
+    help_subtitle: "ゴルフ賭け金計算ガイド",
+    help_sec1_title: "1. ラウンド設定",
+    help_sec1_text: "形式、賭け金、通貨を選択し、ハンディキャップ（HCP）を持つ2〜4名のプレイヤーを追加します。デフォルト設定のほか、ParとSIを個別にカスタマイズ可能です。",
+    help_sec2_title: "2. ゲーム形式",
+    help_skins_desc: "各ホールでネットスコアが比較されます。単独首位のみがスキンを獲得し、同点の場合は次のホールにキャリーオーバーされてプールされます。",
+    help_nassau_desc: "Front 9、Back 9、Overall 18の3つのマッチが1つに。プレイヤーが2ダウンになると自動的に新しいプレスが追加されます。",
+    help_sec3_title: "3. スコア入力",
+    help_sec3_text: "各ホールの打数（Gross）を入力します。テーブル全体の表示に切り替えると、18ホール分をまとめて一覧で見ることができます。ハンディキャップを引いたスコアは自動計算されます。",
+    help_sec4_title: "4. 結果と共有",
+    help_sec4_text: "アルゴリズムがプレイヤー間の精算数を最小限に抑えます。「レポートをコピー」でメッセージ用の結果要約を簡単にコピーできます。",
+    close_help: "戻る"
   },
   ko: {
     setup_title: "라운드 설정",
@@ -171,7 +207,19 @@ const TRANSLATIONS = {
     share_tie: "무승부! 모두 이븐으로 완료되었습니다.",
     preset_name_placeholder: "코스 이름 (예: 페블 비치)",
     save_preset: "저장",
-    enter_preset_name_alert: "코스 이름을 입력해 주세요."
+    enter_preset_name_alert: "코스 이름을 입력해 주세요.",
+    help_title: "사용 방법",
+    help_subtitle: "골프 정산 계산기 가이드",
+    help_sec1_title: "1. 라운드 설정",
+    help_sec1_text: "게임 형식, 베팅액, 화폐를 설정하고 핸디캡(HCP)이 있는 플레이어 2~4명을 추가하세요. 홀의 Par와 SI도 맞춤 설정하거나 기본 값을 사용할 수 있습니다.",
+    help_sec2_title: "2. 게임 형식",
+    help_skins_desc: "각 홀에서 네트 스코어를 비교합니다. 단독 선두만 스킨을 획득하며, 동점일 경우 스킨은 다음 홀로 이월(Carry over)되어 누적됩니다.",
+    help_nassau_desc: "Front 9, Back 9, Overall 18의 세 가지 매치가 하나로 구성됩니다. 매치 중 한 플레이어가 2홀 차로 뒤지면 자동 프레스(Auto-Press) 매치가 개설됩니다.",
+    help_sec3_title: "3. 스코어 입력",
+    help_sec3_text: "홀별 또는 '전체 스코어카드'(18홀) 표에서 그로스(Gross) 타수를 입력하세요. 난이도(SI)에 따라 네트 스코어가 자동으로 계산됩니다.",
+    help_sec4_title: "4. 결과 및 공유",
+    help_sec4_text: "정산 알고리즘이 플레이어 간 송금 횟수를 최소화합니다. '결과 복사하기' 버튼으로 단체 대화방에 공유할 요약 텍스트를 클립보드에 복사할 수 있습니다.",
+    close_help: "돌아가기"
   },
   es: {
     setup_title: "Configuración del Juego",
@@ -213,7 +261,19 @@ const TRANSLATIONS = {
     share_tie: "¡Empate! Todos terminaron iguales.",
     preset_name_placeholder: "Nombre del campo (ej. Pebble Beach)",
     save_preset: "Guardar",
-    enter_preset_name_alert: "Por favor, introduce el nombre del campo."
+    enter_preset_name_alert: "Por favor, introduce el nombre del campo.",
+    help_title: "Cómo Usar",
+    help_subtitle: "Guía de la calculadora de apuestas de golf",
+    help_sec1_title: "1. Configurar Ronda",
+    help_sec1_text: "Selecciona formato, valor de apuesta, moneda y añade de 2 a 4 jugadores con sus hándicaps (HCP). Puedes usar el campo por defecto o personalizar el Par y SI hoyo por hoyo.",
+    help_sec2_title: "2. Formatos de Juego",
+    help_skins_desc: "Se comparan los golpes netos en cada hoyo. Solo el líder único gana el skin. En caso de empate, el skin se acumula para el siguiente hoyo incrementando su valor.",
+    help_nassau_desc: "Tres partidos en uno: Front 9, Back 9 y Overall 18. Incluye apuestas automáticas (Auto-Press) en cuanto un jugador se queda 2 hoyos abajo, abriendo un match paralelo.",
+    help_sec3_title: "3. Registrar Golpes",
+    help_sec3_text: "Introduce los golpes reales (Gross) hoyo por hoyo o en el modo 'Tarjeta Completa' (18 hoyos). El hándicap neto se calcula automáticamente según el Stroke Index.",
+    help_sec4_title: "4. Resultados y Compartir",
+    help_sec4_text: "El algoritmo reduce al mínimo las transacciones de pago entre jugadores. El botón 'Copiar Reporte' copia un resumen limpio al portapapeles para compartir en chats.",
+    close_help: "Volver"
   }
 };
 
@@ -236,7 +296,8 @@ let state = {
 const screens = {
   setup: document.getElementById('screen-setup'),
   scorecard: document.getElementById('screen-scorecard'),
-  results: document.getElementById('screen-results')
+  results: document.getElementById('screen-results'),
+  help: document.getElementById('screen-help')
 };
 
 const playersListContainer = document.getElementById('players-list');
@@ -266,7 +327,11 @@ const holeSelectorWrapper = document.getElementById('hole-selector-wrapper');
 const gridScorecardTable = document.getElementById('grid-scorecard-table');
 const langSelector = document.getElementById('lang-selector');
 
+const btnHelp = document.getElementById('btn-help');
+const btnCloseHelp = document.getElementById('btn-close-help');
+
 let isGridView = false;
+let previousScreenId = 'setup';
 
 // --------------------------------------------------
 // UTILITY: NAVIGATION
@@ -276,6 +341,21 @@ function showScreen(screenId) {
   screens[screenId].classList.add('active');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
+// --------------------------------------------------
+// HELP SCREEN NAVIGATION
+// --------------------------------------------------
+btnHelp.addEventListener('click', () => {
+  const activeScreen = Object.keys(screens).find(key => screens[key].classList.contains('active'));
+  if (activeScreen && activeScreen !== 'help') {
+    previousScreenId = activeScreen;
+  }
+  showScreen('help');
+});
+
+btnCloseHelp.addEventListener('click', () => {
+  showScreen(previousScreenId);
+});
 
 // --------------------------------------------------
 // MULTI-LANGUAGE ENGINE

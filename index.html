@@ -32,7 +32,8 @@
           <span class="logo-icon">⛳</span>
           <h1>GOLF<span>PAYOUT</span></h1>
         </div>
-        <div class="lang-selector-wrapper">
+        <div class="header-actions-group">
+          <button type="button" id="btn-help" class="btn-help">❓</button>
           <select id="lang-selector" class="select-input lang-select">
             <option value="ru">🇷🇺 RU</option>
             <option value="en">🇺🇸 EN</option>
@@ -214,6 +215,41 @@
               <span>Новый раунд</span>
             </button>
           </div>
+        </div>
+      </section>
+      
+      <!-- SCREEN 4: HELP/INSTRUCTIONS -->
+      <section id="screen-help" class="app-screen">
+        <div class="card glass">
+          <h2 data-i18n="help_title">Как пользоваться</h2>
+          <p class="subtitle" data-i18n="help_subtitle">Руководство по расчету ставок</p>
+          
+          <div class="help-content-wrapper">
+            <div class="help-section">
+              <h3 data-i18n="help_sec1_title">1. Настройка раунда</h3>
+              <p data-i18n="help_sec1_text">Укажи формат, ставку, валюту и добавь от 2 до 4 игроков с их гандикапами (HCP). Также можно настроить Par и SI лунок поля.</p>
+            </div>
+            
+            <div class="help-section">
+              <h3 data-i18n="help_sec2_title">2. Форматы ставок</h3>
+              <p><strong>Skins:</strong> <span data-i18n="help_skins_desc">Чистый счет (Net) сравнивается на каждой лунке. Лунку выигрывает только единоличный лидер. При ничьей скин переносится (carry over) дальше.</span></p>
+              <p><strong>Nassau:</strong> <span data-i18n="help_nassau_desc">Три матча в одном: Front 9, Back 9 и Overall 18. Включает автоматические прессы (Auto-Press), когда один из игроков отстает на 2 очка.</span></p>
+            </div>
+            
+            <div class="help-section">
+              <h3 data-i18n="help_sec3_title">3. Ввод счета</h3>
+              <p data-i18n="help_sec3_text">Вводи количество ударов (Gross) по лункам на экране ввода или во всей таблице (18 лунок). Чистый счет (Net) рассчитывается автоматически.</p>
+            </div>
+
+            <div class="help-section">
+              <h3 data-i18n="help_sec4_title">4. Результаты и шаринг</h3>
+              <p data-i18n="help_sec4_text">Алгоритм минимизирует количество платежей между игроками. Кнопка «Скопировать отчет» скопирует красивую текстовую сводку в буфер обмена.</p>
+            </div>
+          </div>
+          
+          <button type="button" id="btn-close-help" class="btn btn-secondary btn-block" data-i18n="close_help">
+            <span>Закрыть</span>
+          </button>
         </div>
       </section>
       
