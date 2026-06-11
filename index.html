@@ -27,9 +27,20 @@
     <div class="glow-orb orb-2"></div>
     
     <header class="app-header">
-      <div class="logo">
-        <span class="logo-icon">⛳</span>
-        <h1>GOLF<span>PAYOUT</span></h1>
+      <div class="header-content">
+        <div class="logo">
+          <span class="logo-icon">⛳</span>
+          <h1>GOLF<span>PAYOUT</span></h1>
+        </div>
+        <div class="lang-selector-wrapper">
+          <select id="lang-selector" class="select-input lang-select">
+            <option value="ru">🇷🇺 RU</option>
+            <option value="en">🇺🇸 EN</option>
+            <option value="ja">🇯🇵 JA</option>
+            <option value="ko">🇰🇷 KO</option>
+            <option value="es">🇪🇸 ES</option>
+          </select>
+        </div>
       </div>
     </header>
     
@@ -38,11 +49,11 @@
       <!-- SCREEN 1: SETUP -->
       <section id="screen-setup" class="app-screen active">
         <div class="card glass">
-          <h2>Настройка раунда</h2>
-          <p class="subtitle">Укажи формат игры и участников для начала расчета</p>
+          <h2 data-i18n="setup_title">Настройка раунда</h2>
+          <p class="subtitle" data-i18n="setup_subtitle">Укажи формат игры и участников для начала расчета</p>
           
           <div class="form-group">
-            <label>Формат игры</label>
+            <label data-i18n="game_format">Формат игры</label>
             <div class="segmented-control">
               <input type="radio" name="game-format" id="fmt-skins" value="skins" checked>
               <label for="fmt-skins">Skins</label>
@@ -54,11 +65,11 @@
           
           <div class="form-group bet-currency-group">
             <div class="bet-input-wrapper">
-              <label for="bet-value">Ставка за очко / лунку</label>
+              <label for="bet-value" data-i18n="bet_value">Ставка за очко / лунку</label>
               <input type="number" id="bet-value" class="form-input" value="10" min="1" step="1">
             </div>
             <div class="currency-input-wrapper">
-              <label for="bet-currency">Валюта</label>
+              <label for="bet-currency" data-i18n="currency">Валюта</label>
               <select id="bet-currency" class="form-input select-input">
                 <option value="$">USD ($)</option>
                 <option value="₽">RUB (₽)</option>
@@ -71,7 +82,7 @@
           </div>
           
           <div class="form-group">
-            <label>Игроки и гандикапы</label>
+            <label data-i18n="players_hcp">Игроки и гандикапы</label>
             <div id="players-list" class="players-setup-list">
               <!-- Player Rows -->
               <div class="player-setup-row">
@@ -84,23 +95,23 @@
               </div>
             </div>
             
-            <button type="button" id="btn-add-player" class="btn btn-secondary">
+            <button type="button" id="btn-add-player" class="btn btn-secondary" data-i18n="add_player">
               <span>+ Добавить игрока</span>
             </button>
           </div>
           
           <div class="form-group">
-            <label>Параметры поля</label>
+            <label data-i18n="course_parameters">Параметры поля</label>
             <div class="segmented-control">
               <input type="radio" name="course-settings-type" id="course-default" value="default" checked>
-              <label for="course-default">По умолчанию</label>
+              <label for="course-default" data-i18n="default_course">По умолчанию</label>
               
               <input type="radio" name="course-settings-type" id="course-custom" value="custom">
-              <label for="course-custom">Настроить поле</label>
+              <label for="course-custom" data-i18n="custom_course">Настроить поле</label>
             </div>
             
             <div id="custom-course-fields" class="custom-course-fields hidden">
-              <p class="fields-hint">Укажи Par и Stroke Index (SI) для лунок:</p>
+              <p class="fields-hint" data-i18n="custom_course_hint">Укажи Par и Stroke Index (SI) для лунок:</p>
               <div class="course-grid-header">
                 <span>Лунка</span>
                 <span>Par</span>
@@ -112,13 +123,13 @@
             </div>
           </div>
           
-          <button type="button" id="btn-start-game" class="btn btn-primary btn-block">
+          <button type="button" id="btn-start-game" class="btn btn-primary btn-block" data-i18n="start_game">
             <span>Начать раунд</span>
           </button>
         </div>
         
         <div class="card glass history-card hidden" id="history-container">
-          <h2>История раундов</h2>
+          <h2 data-i18n="history_title">История раундов</h2>
           <div id="history-list" class="history-list">
             <!-- Saved rounds will go here -->
           </div>
@@ -129,9 +140,9 @@
       <section id="screen-scorecard" class="app-screen">
         <div class="card glass">
           <div class="screen-header">
-            <h2>Счет по лункам</h2>
+            <h2 data-i18n="scorecard_title">Счет по лункам</h2>
             <div class="scorecard-view-toggle">
-              <button type="button" id="btn-toggle-view" class="btn btn-secondary btn-block">
+              <button type="button" id="btn-toggle-view" class="btn btn-secondary btn-block" data-i18n="toggle_full_table_off">
                 <span>👁️ Вся таблица (18 лунок)</span>
               </button>
             </div>
@@ -161,10 +172,10 @@
           </div>
           
           <div class="scorecard-footer-actions">
-            <button type="button" id="btn-show-results" class="btn btn-primary btn-block">
+            <button type="button" id="btn-show-results" class="btn btn-primary btn-block" data-i18n="calculate_payouts">
               <span>Расчет выплат</span>
             </button>
-            <button type="button" id="btn-back-to-setup" class="btn btn-secondary btn-block">
+            <button type="button" id="btn-back-to-setup" class="btn btn-secondary btn-block" data-i18n="change_settings">
               <span>Изменить настройки</span>
             </button>
           </div>
@@ -174,8 +185,8 @@
       <!-- SCREEN 3: RESULTS -->
       <section id="screen-results" class="app-screen">
         <div class="card glass">
-          <h2>Расчет результатов</h2>
-          <p class="subtitle">Итоговый баланс раунда и сетка выплат</p>
+          <h2 data-i18n="results_title">Расчет результатов</h2>
+          <p class="subtitle" data-i18n="results_subtitle">Итоговый баланс раунда и сетка выплат</p>
           
           <div class="results-summary-container">
             <div id="results-table-container">
@@ -184,17 +195,17 @@
           </div>
           
           <div class="payout-transactions-card">
-            <h3>Взаиморасчеты</h3>
+            <h3 data-i18n="transactions_title">Взаиморасчеты</h3>
             <div id="payout-transactions-list" class="transactions-list">
               <!-- Transactions generated by JS -->
             </div>
           </div>
           
           <div class="results-actions">
-            <button type="button" id="btn-share-results" class="btn btn-primary btn-block">
+            <button type="button" id="btn-share-results" class="btn btn-primary btn-block" data-i18n="copy_report">
               <span>Скопировать отчет</span>
             </button>
-            <button type="button" id="btn-new-round" class="btn btn-secondary btn-block">
+            <button type="button" id="btn-new-round" class="btn btn-secondary btn-block" data-i18n="new_round">
               <span>Новый раунд</span>
             </button>
           </div>
@@ -204,7 +215,7 @@
     </main>
     
     <footer class="app-footer">
-      <p>&copy; 2026 Golf Payout PWA. Сделано для гольфистов.</p>
+      <p>&copy; 2026 Golf Payout PWA. <span data-i18n="footer_made_for">Сделано для гольфистов.</span></p>
     </footer>
     
   </div>

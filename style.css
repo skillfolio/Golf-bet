@@ -690,3 +690,25 @@ h2 {
   background-color: var(--bg-secondary);
   color: var(--text-main);
 }
+
+.header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.lang-selector-wrapper {
+  min-width: 90px;
+}
+
+.lang-select {
+  padding: 6px 24px 6px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-position: right 8px center;
+  background-size: 12px;
+}
