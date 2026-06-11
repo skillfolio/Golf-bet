@@ -14,6 +14,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
 </head>
 <body>
   
@@ -73,9 +76,39 @@
             </button>
           </div>
           
+          <div class="form-group">
+            <label>Параметры поля</label>
+            <div class="segmented-control">
+              <input type="radio" name="course-settings-type" id="course-default" value="default" checked>
+              <label for="course-default">По умолчанию</label>
+              
+              <input type="radio" name="course-settings-type" id="course-custom" value="custom">
+              <label for="course-custom">Настроить поле</label>
+            </div>
+            
+            <div id="custom-course-fields" class="custom-course-fields hidden">
+              <p class="fields-hint">Укажи Par и Stroke Index (SI) для лунок:</p>
+              <div class="course-grid-header">
+                <span>Лунка</span>
+                <span>Par</span>
+                <span>SI</span>
+              </div>
+              <div id="course-grid-container" class="course-grid">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+          
           <button type="button" id="btn-start-game" class="btn btn-primary btn-block">
             <span>Начать раунд</span>
           </button>
+        </div>
+        
+        <div class="card glass history-card hidden" id="history-container">
+          <h2>История раундов</h2>
+          <div id="history-list" class="history-list">
+            <!-- Saved rounds will go here -->
+          </div>
         </div>
       </section>
       
@@ -84,15 +117,34 @@
         <div class="card glass">
           <div class="screen-header">
             <h2>Счет по лункам</h2>
-            <div class="hole-selector">
-              <button id="btn-prev-hole" class="btn btn-icon">&lt;</button>
-              <span id="current-hole-label">Лунка 1 (Par 4)</span>
-              <button id="btn-next-hole" class="btn btn-icon">&gt;</button>
+            <div class="scorecard-view-toggle">
+              <button type="button" id="btn-toggle-view" class="btn btn-secondary btn-block">
+                <span>👁️ Вся таблица (18 лунок)</span>
+              </button>
+            </div>
+            <div class="hole-selector-wrapper" id="hole-selector-wrapper">
+              <div class="hole-selector">
+                <button type="button" id="btn-prev-hole" class="btn btn-icon">&lt;</button>
+                <span id="current-hole-label">Лунка 1 (Par 4)</span>
+                <button type="button" id="btn-next-hole" class="btn btn-icon">&gt;</button>
+              </div>
             </div>
           </div>
           
-          <div id="hole-scores-container" class="scores-entry-container">
-            <!-- Score rows generated dynamically by JS -->
+          <!-- Single Hole View Container -->
+          <div id="single-hole-view">
+            <div id="hole-scores-container" class="scores-entry-container">
+              <!-- Score rows generated dynamically by JS -->
+            </div>
+          </div>
+
+          <!-- Full 18-Hole Grid View Container -->
+          <div id="full-grid-view" class="hidden">
+            <div class="grid-table-wrapper">
+              <table id="grid-scorecard-table" class="grid-table">
+                <!-- Will be dynamically populated -->
+              </table>
+            </div>
           </div>
           
           <div class="scorecard-footer-actions">
@@ -145,5 +197,14 @@
   </div>
   
   <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+          .then(reg => console.log('ServiceWorker registered:', reg))
+          .catch(err => console.error('ServiceWorker registration failed:', err));
+      });
+    }
+  </script>
 </body>
 </html>

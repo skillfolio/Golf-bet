@@ -9,7 +9,9 @@ let state = {
   betValue: 10,
   players: [],
   currentHoleIndex: 0,
-  scores: {} // Format: { holeIndex: { playerIndex: score } }
+  scores: {}, // Format: { holeIndex: { playerIndex: score } }
+  coursePars: [...PARS],
+  courseSI: [...STROKE_INDEX]
 };
 
 // --------------------------------------------------
@@ -21,6 +23,33 @@ const screens = {
   results: document.getElementById('screen-results')
 };
 
+const playersListContainer = document.getElementById('players-list');
+const btnAddPlayer = document.getElementById('btn-add-player');
+const btnStartGame = document.getElementById('btn-start-game');
+
+const courseGridContainer = document.getElementById('course-grid-container');
+const courseCustomRadio = document.getElementById('course-custom');
+const courseDefaultRadio = document.getElementById('course-default');
+const customCourseFields = document.getElementById('custom-course-fields');
+
+const historyContainer = document.getElementById('history-container');
+const historyList = document.getElementById('history-list');
+
+const btnPrevHole = document.getElementById('btn-prev-hole');
+const btnNextHole = document.getElementById('btn-next-hole');
+const currentHoleLabel = document.getElementById('current-hole-label');
+const holeScoresContainer = document.getElementById('hole-scores-container');
+const btnShowResults = document.getElementById('btn-show-results');
+const btnBackToSetup = document.getElementById('btn-back-to-setup');
+
+const btnToggleView = document.getElementById('btn-toggle-view');
+const singleHoleView = document.getElementById('single-hole-view');
+const fullGridView = document.getElementById('full-grid-view');
+const holeSelectorWrapper = document.getElementById('hole-selector-wrapper');
+const gridScorecardTable = document.getElementById('grid-scorecard-table');
+
+let isGridView = false;
+
 // --------------------------------------------------
 // UTILITY: NAVIGATION
 // --------------------------------------------------
@@ -31,11 +60,29 @@ function showScreen(screenId) {
 }
 
 // --------------------------------------------------
-// SETUP SCREEN LOGIC
+// SETUP SCREEN & HISTORY LOGIC
 // --------------------------------------------------
-const playersListContainer = document.getElementById('players-list');
-const btnAddPlayer = document.getElementById('btn-add-player');
-const btnStartGame = document.getElementById('btn-start-game');
+function initCourseGrid() {
+  courseGridContainer.innerHTML = '';
+  for (let h = 0; h < 18; h++) {
+    const row = document.createElement('div');
+    row.className = 'course-grid-row';
+    row.innerHTML = `
+      <span>Лунка ${h + 1}</span>
+      <input type="number" class="form-input course-par-input" data-hole="${h}" value="${PARS[h]}" min="3" max="5">
+      <input type="number" class="form-input course-si-input" data-hole="${h}" value="${STROKE_INDEX[h]}" min="1" max="18">
+    `;
+    courseGridContainer.appendChild(row);
+  }
+}
+
+courseCustomRadio.addEventListener('change', () => {
+  customCourseFields.classList.remove('hidden');
+});
+
+courseDefaultRadio.addEventListener('change', () => {
+  customCourseFields.classList.add('hidden');
+});
 
 btnAddPlayer.addEventListener('click', () => {
   const playerCount = playersListContainer.children.length;
@@ -74,31 +121,241 @@ btnStartGame.addEventListener('click', () => {
   state.gameFormat = document.querySelector('input[name="game-format"]:checked').value;
   state.betValue = parseFloat(document.getElementById('bet-value').value) || 10;
   
+  // Custom course configuration
+  if (courseCustomRadio.checked) {
+    state.coursePars = [];
+    state.courseSI = [];
+    const parInputs = courseGridContainer.querySelectorAll('.course-par-input');
+    const siInputs = courseGridContainer.querySelectorAll('.course-si-input');
+    
+    for (let h = 0; h < 18; h++) {
+      state.coursePars.push(parseInt(parInputs[h].value, 10) || PARS[h]);
+      state.courseSI.push(parseInt(siInputs[h].value, 10) || STROKE_INDEX[h]);
+    }
+  } else {
+    state.coursePars = [...PARS];
+    state.courseSI = [...STROKE_INDEX];
+  }
+  
   // Initialize scores structure if empty
-  state.scores = {};
-  for (let hole = 0; hole < 18; hole++) {
-    state.scores[hole] = {};
-    state.players.forEach((_, pIdx) => {
-      // Default score is Par of the hole
-      state.scores[hole][pIdx] = PARS[hole];
-    });
+  if (Object.keys(state.scores).length === 0) {
+    state.scores = {};
+    for (let hole = 0; hole < 18; hole++) {
+      state.scores[hole] = {};
+      state.players.forEach((_, pIdx) => {
+        state.scores[hole][pIdx] = state.coursePars[hole];
+      });
+    }
   }
   
   state.currentHoleIndex = 0;
+  isGridView = false;
+  btnToggleView.querySelector('span').textContent = '👁️ Вся таблица (18 лунок)';
+  singleHoleView.classList.remove('hidden');
+  holeSelectorWrapper.classList.remove('hidden');
+  fullGridView.classList.add('hidden');
+  
   renderHoleScores();
   showScreen('scorecard');
 });
 
 // --------------------------------------------------
-// SCORECARD SCREEN LOGIC
+// HISTORY PERSISTENCE
 // --------------------------------------------------
-const btnPrevHole = document.getElementById('btn-prev-hole');
-const btnNextHole = document.getElementById('btn-next-hole');
-const currentHoleLabel = document.getElementById('current-hole-label');
-const holeScoresContainer = document.getElementById('hole-scores-container');
-const btnShowResults = document.getElementById('btn-show-results');
-const btnBackToSetup = document.getElementById('btn-back-to-setup');
+function saveRoundToHistory() {
+  const history = JSON.parse(localStorage.getItem('golf_history') || '[]');
+  
+  // Remove duplicate if saving updated round
+  const existingIndex = history.findIndex(r => r.id === state.id);
+  const roundToSave = {
+    id: state.id || Date.now().toString(),
+    date: state.date || new Date().toLocaleString('ru-RU'),
+    gameFormat: state.gameFormat,
+    betValue: state.betValue,
+    players: state.players,
+    scores: state.scores,
+    coursePars: state.coursePars,
+    courseSI: state.courseSI
+  };
+  
+  if (existingIndex !== -1) {
+    history[existingIndex] = roundToSave;
+  } else {
+    state.id = roundToSave.id;
+    state.date = roundToSave.date;
+    history.unshift(roundToSave);
+  }
+  
+  localStorage.setItem('golf_history', JSON.stringify(history));
+  renderHistory();
+}
 
+function renderHistory() {
+  const history = JSON.parse(localStorage.getItem('golf_history') || '[]');
+  
+  if (history.length === 0) {
+    historyContainer.classList.add('hidden');
+    return;
+  }
+  
+  historyContainer.classList.remove('hidden');
+  historyList.innerHTML = '';
+  
+  history.forEach(round => {
+    const names = round.players.map(p => p.name).join(', ');
+    const item = document.createElement('div');
+    item.className = 'history-item';
+    item.innerHTML = `
+      <div class="history-info">
+        <span class="history-date">${round.date}</span>
+        <span class="history-players">${names}</span>
+        <span class="history-format">${round.gameFormat.toUpperCase()} • $${round.betValue}</span>
+      </div>
+      <div class="history-actions">
+        <button class="btn btn-secondary btn-load-round" data-id="${round.id}">Загрузить</button>
+        <button class="btn btn-secondary text-danger btn-delete-round" data-id="${round.id}">❌</button>
+      </div>
+    `;
+    historyList.appendChild(item);
+  });
+  
+  historyList.querySelectorAll('.btn-load-round').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      loadRound(e.currentTarget.getAttribute('data-id'));
+    });
+  });
+  
+  historyList.querySelectorAll('.btn-delete-round').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      deleteRound(e.currentTarget.getAttribute('data-id'));
+    });
+  });
+}
+
+// --------------------------------------------------
+// ROUND LOADER & DELETER
+// --------------------------------------------------
+function loadRound(id) {
+  const history = JSON.parse(localStorage.getItem('golf_history') || '[]');
+  const round = history.find(r => r.id === id);
+  if (!round) return;
+  
+  state.id = round.id;
+  state.date = round.date;
+  state.gameFormat = round.gameFormat;
+  state.betValue = round.betValue;
+  state.players = round.players;
+  state.scores = round.scores;
+  state.coursePars = round.coursePars || [...PARS];
+  state.courseSI = round.courseSI || [...STROKE_INDEX];
+  
+  document.getElementById('bet-value').value = state.betValue;
+  document.querySelector(`input[name="game-format"][value="${state.gameFormat}"]`).checked = true;
+  
+  playersListContainer.innerHTML = '';
+  state.players.forEach((player, pIdx) => {
+    const row = document.createElement('div');
+    row.className = 'player-setup-row';
+    row.innerHTML = `
+      <input type="text" class="form-input player-name" placeholder="Игрок ${pIdx + 1}" value="${player.name}">
+      <input type="number" class="form-input player-handicap" placeholder="HCP" value="${player.handicap}" min="0" max="54">
+    `;
+    playersListContainer.appendChild(row);
+  });
+  
+  const isCustom = JSON.stringify(state.coursePars) !== JSON.stringify(PARS) || JSON.stringify(state.courseSI) !== JSON.stringify(STROKE_INDEX);
+  if (isCustom) {
+    courseCustomRadio.checked = true;
+    customCourseFields.classList.remove('hidden');
+    const parInputs = courseGridContainer.querySelectorAll('.course-par-input');
+    const siInputs = courseGridContainer.querySelectorAll('.course-si-input');
+    for (let h = 0; h < 18; h++) {
+      parInputs[h].value = state.coursePars[h];
+      siInputs[h].value = state.courseSI[h];
+    }
+  } else {
+    courseDefaultRadio.checked = true;
+    customCourseFields.classList.add('hidden');
+  }
+  
+  state.currentHoleIndex = 0;
+  isGridView = false;
+  btnToggleView.querySelector('span').textContent = '👁️ Вся таблица (18 лунок)';
+  singleHoleView.classList.remove('hidden');
+  holeSelectorWrapper.classList.remove('hidden');
+  fullGridView.classList.add('hidden');
+  
+  renderHoleScores();
+  showScreen('scorecard');
+}
+
+function deleteRound(id) {
+  let history = JSON.parse(localStorage.getItem('golf_history') || '[]');
+  history = history.filter(r => r.id !== id);
+  localStorage.setItem('golf_history', JSON.stringify(history));
+  renderHistory();
+}
+
+// --------------------------------------------------
+// SCORECARD VIEW TOGGLE & GRID SCORECARD
+// --------------------------------------------------
+btnToggleView.addEventListener('click', () => {
+  isGridView = !isGridView;
+  if (isGridView) {
+    btnToggleView.querySelector('span').textContent = '👁️ Показать одну лунку';
+    singleHoleView.classList.add('hidden');
+    holeSelectorWrapper.classList.add('hidden');
+    fullGridView.classList.remove('hidden');
+    renderScorecardGrid();
+  } else {
+    btnToggleView.querySelector('span').textContent = '👁️ Вся таблица (18 лунок)';
+    singleHoleView.classList.remove('hidden');
+    holeSelectorWrapper.classList.remove('hidden');
+    fullGridView.classList.add('hidden');
+    renderHoleScores();
+  }
+});
+
+function renderScorecardGrid() {
+  gridScorecardTable.innerHTML = '';
+  
+  const headerRow = document.createElement('tr');
+  headerRow.innerHTML = `<th class="hole-col">Лунка</th><th>Par</th><th>SI</th>`;
+  state.players.forEach(player => {
+    headerRow.innerHTML += `<th>${player.name}</th>`;
+  });
+  gridScorecardTable.appendChild(headerRow);
+  
+  for (let h = 0; h < 18; h++) {
+    const row = document.createElement('tr');
+    row.innerHTML = `<td>${h + 1}</td><td>${state.coursePars[h]}</td><td>${state.courseSI[h]}</td>`;
+    
+    state.players.forEach((player, pIdx) => {
+      const scoreVal = state.scores[h][pIdx] !== undefined ? state.scores[h][pIdx] : state.coursePars[h];
+      row.innerHTML += `
+        <td>
+          <input type="number" class="grid-score-input" data-hole="${h}" data-pidx="${pIdx}" value="${scoreVal}" min="1">
+        </td>
+      `;
+    });
+    gridScorecardTable.appendChild(row);
+  }
+  
+  gridScorecardTable.querySelectorAll('.grid-score-input').forEach(input => {
+    input.addEventListener('change', (e) => {
+      const h = parseInt(e.target.getAttribute('data-hole'), 10);
+      const pIdx = parseInt(e.target.getAttribute('data-pidx'), 10);
+      const val = parseInt(e.target.value, 10);
+      if (val > 0) {
+        state.scores[h][pIdx] = val;
+      }
+    });
+  });
+}
+
+// --------------------------------------------------
+// SCORECARD HOLE VIEW & NAVIGATION
+// --------------------------------------------------
 btnPrevHole.addEventListener('click', () => {
   if (state.currentHoleIndex > 0) {
     state.currentHoleIndex--;
@@ -116,24 +373,33 @@ btnNextHole.addEventListener('click', () => {
 btnBackToSetup.addEventListener('click', () => showScreen('setup'));
 
 btnShowResults.addEventListener('click', () => {
+  saveRoundToHistory();
   calculateResults();
   showScreen('results');
 });
 
+function calculateHolePops(handicap, strokeIndex) {
+  let pops = Math.floor(handicap / 18);
+  const remainder = handicap % 18;
+  if (strokeIndex <= remainder) {
+    pops++;
+  }
+  return pops;
+}
+
 function renderHoleScores() {
   const holeIdx = state.currentHoleIndex;
-  const par = PARS[holeIdx];
-  const si = STROKE_INDEX[holeIdx];
+  const par = state.coursePars[holeIdx];
+  const si = state.courseSI[holeIdx];
   
   currentHoleLabel.textContent = `Лунка ${holeIdx + 1} (Par ${par}, SI ${si})`;
   holeScoresContainer.innerHTML = '';
   
   state.players.forEach((player, pIdx) => {
-    const scoreVal = state.scores[holeIdx][pIdx];
+    const scoreVal = state.scores[holeIdx][pIdx] !== undefined ? state.scores[holeIdx][pIdx] : par;
     const row = document.createElement('div');
     row.className = 'score-row';
     
-    // Calculate pops (handicap strokes allocated to this hole)
     const pops = calculateHolePops(player.handicap, si);
     const popsText = pops > 0 ? ` (-${pops})` : '';
     
@@ -151,7 +417,6 @@ function renderHoleScores() {
     holeScoresContainer.appendChild(row);
   });
   
-  // Attach score listeners
   holeScoresContainer.querySelectorAll('.btn-score-dec').forEach(btn => {
     btn.addEventListener('click', (e) => {
       const pidx = parseInt(e.currentTarget.getAttribute('data-pidx'), 10);
@@ -171,15 +436,6 @@ function renderHoleScores() {
   });
 }
 
-function calculateHolePops(handicap, strokeIndex) {
-  let pops = Math.floor(handicap / 18);
-  const remainder = handicap % 18;
-  if (strokeIndex <= remainder) {
-    pops++;
-  }
-  return pops;
-}
-
 // --------------------------------------------------
 // MATHEMATICAL ENGINE (CALCULATING PAYOUTS)
 // --------------------------------------------------
@@ -187,19 +443,20 @@ function calculateResults() {
   const resultsTableContainer = document.getElementById('results-table-container');
   const transactionsList = document.getElementById('payout-transactions-list');
   
-  let playerBalances = Array(state.players.length).fill(0);
-  let playerGrossSum = Array(state.players.length).fill(0);
-  let playerNetSum = Array(state.players.length).fill(0);
+  const n = state.players.length;
+  let playerBalances = Array(n).fill(0);
+  let playerGrossSum = Array(n).fill(0);
+  let playerNetSum = Array(n).fill(0);
   
   // Calculate aggregate stats
-  for (let pIdx = 0; pIdx < state.players.length; pIdx++) {
+  for (let pIdx = 0; pIdx < n; pIdx++) {
     let grossTotal = 0;
     let netTotal = 0;
     for (let h = 0; h < 18; h++) {
-      const gross = state.scores[h][pIdx];
-      const pops = calculateHolePops(state.players[pIdx].handicap, STROKE_INDEX[h]);
-      grossTotal += gross;
-      netTotal += (gross - pops);
+      const score = state.scores[h][pIdx] !== undefined ? state.scores[h][pIdx] : state.coursePars[h];
+      const pops = calculateHolePops(state.players[pIdx].handicap, state.courseSI[h]);
+      grossTotal += score;
+      netTotal += (score - pops);
     }
     playerGrossSum[pIdx] = grossTotal;
     playerNetSum[pIdx] = netTotal;
@@ -208,17 +465,17 @@ function calculateResults() {
   if (state.gameFormat === 'skins') {
     // SKINS LOGIC
     let carryOver = 0;
-    let skinsWon = Array(state.players.length).fill(0);
+    let skinsWon = Array(n).fill(0);
     
     for (let h = 0; h < 18; h++) {
       carryOver++;
       let minNet = Infinity;
       let minPlayers = [];
       
-      for (let pIdx = 0; pIdx < state.players.length; pIdx++) {
-        const gross = state.scores[h][pIdx];
-        const pops = calculateHolePops(state.players[pIdx].handicap, STROKE_INDEX[h]);
-        const net = gross - pops;
+      for (let pIdx = 0; pIdx < n; pIdx++) {
+        const score = state.scores[h][pIdx] !== undefined ? state.scores[h][pIdx] : state.coursePars[h];
+        const pops = calculateHolePops(state.players[pIdx].handicap, state.courseSI[h]);
+        const net = score - pops;
         
         if (net < minNet) {
           minNet = net;
@@ -228,7 +485,7 @@ function calculateResults() {
         }
       }
       
-      // Only one player wins the hole
+      // Only one player wins the hole skin
       if (minPlayers.length === 1) {
         const winnerIdx = minPlayers[0];
         skinsWon[winnerIdx] += carryOver;
@@ -236,15 +493,14 @@ function calculateResults() {
       }
     }
     
-    // Calculate Balances based on Skins Difference
-    // In Skins, winner takes skinsVal * difference from other players
+    // In Skins: Winner gets betValue per skin from each player.
+    // Net balance = (skinsWon_i * n - totalSkins) * betValue
     const totalSkins = skinsWon.reduce((a, b) => a + b, 0);
-    const n = state.players.length;
     for (let i = 0; i < n; i++) {
-      playerBalances[i] = (skinsWon[i] * n - totalSkins) * state.betValue / n;
+      playerBalances[i] = (skinsWon[i] * n - totalSkins) * state.betValue;
     }
     
-    // Render Leaderboard
+    // Render Skins Table
     let tableHtml = `
       <table class="leaderboard-table">
         <thead>
@@ -276,60 +532,17 @@ function calculateResults() {
     resultsTableContainer.innerHTML = tableHtml;
     
   } else if (state.gameFormat === 'nassau') {
-    // NASSAU LOGIC (Match play between player 1 and player 2 only, or multi-way)
-    // For simplicity, Nassau handles Match Play (Player 1 vs Player 2)
-    // Nassau pays Front 9, Back 9, and Overall 18
-    const n = state.players.length;
-    
-    if (n >= 2) {
-      // Calculate Front 9, Back 9, and Overall 18 match stats between P1 and P2
-      // We calculate all pairs or just P1 vs rest
-      // Let's implement full pairwise Nassau match play payouts
-      for (let i = 0; i < n; i++) {
-        for (let j = i + 1; j < n; j++) {
-          let p1SkinsFront = 0;
-          let p2SkinsFront = 0;
-          let p1SkinsBack = 0;
-          let p2SkinsBack = 0;
-          
-          for (let h = 0; h < 18; h++) {
-            const si = STROKE_INDEX[h];
-            const net1 = state.scores[h][i] - calculateHolePops(state.players[i].handicap, si);
-            const net2 = state.scores[h][j] - calculateHolePops(state.players[j].handicap, si);
-            
-            const isFront = h < 9;
-            if (net1 < net2) {
-              if (isFront) p1SkinsFront++; else p1SkinsBack++;
-            } else if (net2 < net1) {
-              if (isFront) p2SkinsFront++; else p2SkinsBack++;
-            }
-          }
-          
-          // Front 9 winner
-          let frontPayout = 0;
-          if (p1SkinsFront > p2SkinsFront) frontPayout = state.betValue;
-          else if (p2SkinsFront > p1SkinsFront) frontPayout = -state.betValue;
-          
-          // Back 9 winner
-          let backPayout = 0;
-          if (p1SkinsBack > p2SkinsBack) backPayout = state.betValue;
-          else if (p2SkinsBack > p1SkinsBack) backPayout = -state.betValue;
-          
-          // Overall winner
-          let overallPayout = 0;
-          const p1Overall = p1SkinsFront + p1SkinsBack;
-          const p2Overall = p2SkinsFront + p2SkinsBack;
-          if (p1Overall > p2Overall) overallPayout = state.betValue;
-          else if (p2Overall > p1Overall) overallPayout = -state.betValue;
-          
-          const totalPairBalance = frontPayout + backPayout + overallPayout;
-          playerBalances[i] += totalPairBalance;
-          playerBalances[j] -= totalPairBalance;
-        }
+    // Pairwise match play with auto-presses
+    // Calculates net matches between all player pairs
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        const payout = calcNassauPayout(i, j);
+        playerBalances[i] += payout;
+        playerBalances[j] -= payout;
       }
     }
     
-    // Render Leaderboard
+    // Render Nassau Table
     let tableHtml = `
       <table class="leaderboard-table">
         <thead>
@@ -377,7 +590,7 @@ function calculateResults() {
     });
   }
   
-  // Update Share text
+  // Share results text
   const shareBtn = document.getElementById('btn-share-results');
   shareBtn.onclick = () => {
     let text = `⛳ *Итоги раунда (${state.gameFormat.toUpperCase()})*\n\n`;
@@ -400,6 +613,66 @@ function calculateResults() {
       console.error('Failed to copy text: ', err);
     });
   };
+}
+
+// --------------------------------------------------
+// NASSAU AUTO-PRESS PAIR CALCULATOR
+// --------------------------------------------------
+function calcNassauPayout(idx1, idx2) {
+  const p1 = state.players[idx1];
+  const p2 = state.players[idx2];
+  
+  // Calculate net scores on each hole
+  const net1 = [];
+  const net2 = [];
+  for (let h = 0; h < 18; h++) {
+    const score1 = state.scores[h][idx1] !== undefined ? state.scores[h][idx1] : state.coursePars[h];
+    const score2 = state.scores[h][idx2] !== undefined ? state.scores[h][idx2] : state.coursePars[h];
+    
+    const pops1 = calculateHolePops(p1.handicap, state.courseSI[h]);
+    const pops2 = calculateHolePops(p2.handicap, state.courseSI[h]);
+    
+    net1.push(score1 - pops1);
+    net2.push(score2 - pops2);
+  }
+  
+  // Evaluates a single subsegment of holes for match play with presses
+  function runMatchSegment(startHole, endHole) {
+    let matches = [{ startHole: startHole, status: 0 }];
+    
+    for (let h = startHole; h <= endHole; h++) {
+      let holeResult = 0; // 1 if P1 wins, -1 if P2 wins
+      if (net1[h] < net2[h]) holeResult = 1;
+      else if (net2[h] < net1[h]) holeResult = -1;
+      
+      matches.forEach(m => {
+        m.status += holeResult;
+      });
+      
+      // Auto-press triggers if a player falls 2 down in any active match
+      const any2Down = matches.some(m => Math.abs(m.status) >= 2);
+      if (any2Down && h < endHole) {
+        const alreadyExists = matches.some(m => m.startHole === h + 1);
+        if (!alreadyExists) {
+          matches.push({ startHole: h + 1, status: 0 });
+        }
+      }
+    }
+    
+    let segmentPoints = 0;
+    matches.forEach(m => {
+      if (m.status > 0) segmentPoints += 1;
+      else if (m.status < 0) segmentPoints -= 1;
+    });
+    
+    return segmentPoints * state.betValue;
+  }
+  
+  const front = runMatchSegment(0, 8);
+  const back = runMatchSegment(9, 17);
+  const overall = runMatchSegment(0, 17);
+  
+  return front + back + overall;
 }
 
 // --------------------------------------------------
@@ -443,8 +716,15 @@ function minimizeTransactions(balances) {
 }
 
 // --------------------------------------------------
-// OTHER GENERAL EVENT LISTENERS
+// INITIALIZATION & STATICS
 // --------------------------------------------------
 document.getElementById('btn-new-round').addEventListener('click', () => {
+  state.scores = {};
+  state.id = null;
+  state.date = null;
   showScreen('setup');
 });
+
+// Init on DOM Content Loaded
+initCourseGrid();
+renderHistory();

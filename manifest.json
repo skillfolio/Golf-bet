@@ -1,0 +1,17 @@
+{
+  "name": "Golf Payout Calculator",
+  "short_name": "Golf Payout",
+  "description": "Удобный офлайн-калькулятор гольф-ставок Skins и Nassau с учетом гандикапов.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#080f0a",
+  "theme_color": "#0c1710",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
