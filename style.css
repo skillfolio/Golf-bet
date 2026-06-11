@@ -712,3 +712,10 @@ h2 {
   background-position: right 8px center;
   background-size: 12px;
 }
+
+.preset-save-row {
+  display: grid;
+  grid-template-columns: 1fr 100px;
+  gap: 10px;
+  margin-bottom: 15px;
+}

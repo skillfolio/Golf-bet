@@ -15,7 +15,7 @@ const TRANSLATIONS = {
     add_player: "+ Добавить игрока",
     course_parameters: "Параметры поля",
     default_course: "По умолчанию",
-    custom_course: "Настроить поле",
+    custom_course: "Настроить поле...",
     custom_course_hint: "Укажи Par и Stroke Index (SI) для лунок:",
     hole_header: "Лунка",
     start_game: "Начать раунд",
@@ -42,7 +42,10 @@ const TRANSLATIONS = {
     leaderboard_balance: "Баланс",
     share_title: "Итоги раунда",
     share_transactions: "Взаиморасчеты",
-    share_tie: "Ничья! Все сыграли в ноль."
+    share_tie: "Ничья! Все сыграли в ноль.",
+    preset_name_placeholder: "Название поля (напр. Сколково)",
+    save_preset: "Сохранить",
+    enter_preset_name_alert: "Пожалуйста, введи название поля."
   },
   en: {
     setup_title: "Round Setup",
@@ -54,7 +57,7 @@ const TRANSLATIONS = {
     add_player: "+ Add Player",
     course_parameters: "Course Settings",
     default_course: "Default",
-    custom_course: "Customize",
+    custom_course: "Customize...",
     custom_course_hint: "Set Par and Stroke Index (SI) for each hole:",
     hole_header: "Hole",
     start_game: "Start Round",
@@ -81,7 +84,10 @@ const TRANSLATIONS = {
     leaderboard_balance: "Balance",
     share_title: "Round Summary",
     share_transactions: "Settlements",
-    share_tie: "Tie! Everyone finished even."
+    share_tie: "Tie! Everyone finished even.",
+    preset_name_placeholder: "Course name (e.g. Pebble Beach)",
+    save_preset: "Save",
+    enter_preset_name_alert: "Please enter a course name."
   },
   ja: {
     setup_title: "ラウンド設定",
@@ -93,7 +99,7 @@ const TRANSLATIONS = {
     add_player: "+ プレイヤーを追加",
     course_parameters: "コース設定",
     default_course: "デフォルト",
-    custom_course: "カスタマイズ",
+    custom_course: "カスタマイズ...",
     custom_course_hint: "各ホールのParとStroke Index（SI）を設定します：",
     hole_header: "ホール",
     start_game: "ラウンド開始",
@@ -120,7 +126,10 @@ const TRANSLATIONS = {
     leaderboard_balance: "残高",
     share_title: "ラウンド概要",
     share_transactions: "決済情報",
-    share_tie: "引き分け！ 全員イーブンで終了しました。"
+    share_tie: "引き分け！ 全員イーブンで終了しました。",
+    preset_name_placeholder: "コース名（例：ペブルビーチ）",
+    save_preset: "保存",
+    enter_preset_name_alert: "コース名を入力してください。"
   },
   ko: {
     setup_title: "라운드 설정",
@@ -132,7 +141,7 @@ const TRANSLATIONS = {
     add_player: "+ 플레이어 추가",
     course_parameters: "코스 설정",
     default_course: "기본설정",
-    custom_course: "직접설정",
+    custom_course: "직접설정...",
     custom_course_hint: "각 홀의 Par 및 Stroke Index (SI)를 설정하세요:",
     hole_header: "홀",
     start_game: "라운드 시작",
@@ -159,7 +168,10 @@ const TRANSLATIONS = {
     leaderboard_balance: "균형",
     share_title: "라운드 결과 요약",
     share_transactions: "정산 내역",
-    share_tie: "무승부! 모두 이븐으로 완료되었습니다."
+    share_tie: "무승부! 모두 이븐으로 완료되었습니다.",
+    preset_name_placeholder: "코스 이름 (예: 페블 비치)",
+    save_preset: "저장",
+    enter_preset_name_alert: "코스 이름을 입력해 주세요."
   },
   es: {
     setup_title: "Configuración del Juego",
@@ -171,7 +183,7 @@ const TRANSLATIONS = {
     add_player: "+ Añadir Jugador",
     course_parameters: "Ajustes del Campo",
     default_course: "Por defecto",
-    custom_course: "Personalizar campo",
+    custom_course: "Personalizar campo...",
     custom_course_hint: "Indica el Par y Stroke Index (SI) por hoyo:",
     hole_header: "Hoyo",
     start_game: "Iniciar Ronda",
@@ -198,7 +210,10 @@ const TRANSLATIONS = {
     leaderboard_balance: "Balance",
     share_title: "Resumen de la Ronda",
     share_transactions: "Liquidaciones",
-    share_tie: "¡Empate! Todos terminaron iguales."
+    share_tie: "¡Empate! Todos terminaron iguales.",
+    preset_name_placeholder: "Nombre del campo (ej. Pebble Beach)",
+    save_preset: "Guardar",
+    enter_preset_name_alert: "Por favor, introduce el nombre del campo."
   }
 };
 
@@ -229,9 +244,10 @@ const btnAddPlayer = document.getElementById('btn-add-player');
 const btnStartGame = document.getElementById('btn-start-game');
 
 const courseGridContainer = document.getElementById('course-grid-container');
-const courseCustomRadio = document.getElementById('course-custom');
-const courseDefaultRadio = document.getElementById('course-default');
 const customCourseFields = document.getElementById('custom-course-fields');
+const coursePresetSelect = document.getElementById('course-preset-select');
+const presetNameInput = document.getElementById('preset-name-input');
+const btnSavePreset = document.getElementById('btn-save-preset');
 
 const historyContainer = document.getElementById('history-container');
 const historyList = document.getElementById('history-list');
@@ -321,11 +337,103 @@ function updateLanguage(lang) {
     headerSpans[0].textContent = TRANSLATIONS[lang].hole_header;
   }
   
+  // Translate preset name input placeholder
+  if (presetNameInput && TRANSLATIONS[lang].preset_name_placeholder) {
+    presetNameInput.placeholder = TRANSLATIONS[lang].preset_name_placeholder;
+  }
+  
+  // Reload dropdown option labels
+  renderPresetsDropdown();
   renderHistory();
 }
 
 langSelector.addEventListener('change', (e) => {
   updateLanguage(e.target.value);
+});
+
+// --------------------------------------------------
+// COURSE PRESETS DATABASE
+// --------------------------------------------------
+function renderPresetsDropdown() {
+  const currentVal = coursePresetSelect.value;
+  coursePresetSelect.innerHTML = `
+    <option value="default">${TRANSLATIONS[currentLang].default_course}</option>
+    <option value="custom">${TRANSLATIONS[currentLang].custom_course}</option>
+  `;
+  
+  const presets = JSON.parse(localStorage.getItem('golf_course_presets') || '{}');
+  Object.keys(presets).forEach(name => {
+    const option = document.createElement('option');
+    option.value = name;
+    option.textContent = name;
+    coursePresetSelect.appendChild(option);
+  });
+  
+  // Restore value if still exists
+  if (Array.from(coursePresetSelect.options).some(o => o.value === currentVal)) {
+    coursePresetSelect.value = currentVal;
+  }
+}
+
+coursePresetSelect.addEventListener('change', (e) => {
+  const val = e.target.value;
+  if (val === 'default') {
+    customCourseFields.classList.add('hidden');
+    state.coursePars = [...PARS];
+    state.courseSI = [...STROKE_INDEX];
+  } else if (val === 'custom') {
+    customCourseFields.classList.remove('hidden');
+    // Populate custom inputs with current pars/SI
+    const parInputs = courseGridContainer.querySelectorAll('.course-par-input');
+    const siInputs = courseGridContainer.querySelectorAll('.course-si-input');
+    for (let h = 0; h < 18; h++) {
+      parInputs[h].value = state.coursePars[h];
+      siInputs[h].value = state.courseSI[h];
+    }
+  } else {
+    customCourseFields.classList.add('hidden');
+    const presets = JSON.parse(localStorage.getItem('golf_course_presets') || '{}');
+    const preset = presets[val];
+    if (preset) {
+      state.coursePars = [...preset.pars];
+      state.courseSI = [...preset.si];
+    }
+  }
+});
+
+btnSavePreset.addEventListener('click', () => {
+  const name = presetNameInput.value.trim();
+  if (!name) {
+    alert(TRANSLATIONS[currentLang].enter_preset_name_alert);
+    return;
+  }
+  
+  const parsToSave = [];
+  const siToSave = [];
+  const parInputs = courseGridContainer.querySelectorAll('.course-par-input');
+  const siInputs = courseGridContainer.querySelectorAll('.course-si-input');
+  
+  for (let h = 0; h < 18; h++) {
+    parsToSave.push(parseInt(parInputs[h].value, 10) || PARS[h]);
+    siToSave.push(parseInt(siInputs[h].value, 10) || STROKE_INDEX[h]);
+  }
+  
+  const presets = JSON.parse(localStorage.getItem('golf_course_presets') || '{}');
+  presets[name] = {
+    pars: parsToSave,
+    si: siToSave
+  };
+  
+  localStorage.setItem('golf_course_presets', JSON.stringify(presets));
+  
+  state.coursePars = parsToSave;
+  state.courseSI = siToSave;
+  
+  presetNameInput.value = '';
+  
+  renderPresetsDropdown();
+  coursePresetSelect.value = name;
+  customCourseFields.classList.add('hidden');
 });
 
 // --------------------------------------------------
@@ -344,14 +452,6 @@ function initCourseGrid() {
     courseGridContainer.appendChild(row);
   }
 }
-
-courseCustomRadio.addEventListener('change', () => {
-  customCourseFields.classList.remove('hidden');
-});
-
-courseDefaultRadio.addEventListener('change', () => {
-  customCourseFields.classList.add('hidden');
-});
 
 btnAddPlayer.addEventListener('click', () => {
   const playerCount = playersListContainer.children.length;
@@ -398,7 +498,11 @@ btnStartGame.addEventListener('click', () => {
   state.currency = document.getElementById('bet-currency').value || '$';
   
   // Custom course configuration
-  if (courseCustomRadio.checked) {
+  const selectedPreset = coursePresetSelect.value;
+  if (selectedPreset === 'default') {
+    state.coursePars = [...PARS];
+    state.courseSI = [...STROKE_INDEX];
+  } else if (selectedPreset === 'custom') {
     state.coursePars = [];
     state.courseSI = [];
     const parInputs = courseGridContainer.querySelectorAll('.course-par-input');
@@ -409,8 +513,12 @@ btnStartGame.addEventListener('click', () => {
       state.courseSI.push(parseInt(siInputs[h].value, 10) || STROKE_INDEX[h]);
     }
   } else {
-    state.coursePars = [...PARS];
-    state.courseSI = [...STROKE_INDEX];
+    const presets = JSON.parse(localStorage.getItem('golf_course_presets') || '{}');
+    const preset = presets[selectedPreset];
+    if (preset) {
+      state.coursePars = [...preset.pars];
+      state.courseSI = [...preset.si];
+    }
   }
   
   // Initialize scores structure if empty
@@ -546,9 +654,22 @@ function loadRound(id) {
     playersListContainer.appendChild(row);
   });
   
+  // Set select dropdown value
   const isCustom = JSON.stringify(state.coursePars) !== JSON.stringify(PARS) || JSON.stringify(state.courseSI) !== JSON.stringify(STROKE_INDEX);
-  if (isCustom) {
-    courseCustomRadio.checked = true;
+  const presets = JSON.parse(localStorage.getItem('golf_course_presets') || '{}');
+  let matchingPresetName = '';
+  Object.keys(presets).forEach(name => {
+    const p = presets[name];
+    if (JSON.stringify(p.pars) === JSON.stringify(state.coursePars) && JSON.stringify(p.si) === JSON.stringify(state.courseSI)) {
+      matchingPresetName = name;
+    }
+  });
+  
+  if (matchingPresetName) {
+    coursePresetSelect.value = matchingPresetName;
+    customCourseFields.classList.add('hidden');
+  } else if (isCustom) {
+    coursePresetSelect.value = 'custom';
     customCourseFields.classList.remove('hidden');
     const parInputs = courseGridContainer.querySelectorAll('.course-par-input');
     const siInputs = courseGridContainer.querySelectorAll('.course-si-input');
@@ -557,7 +678,7 @@ function loadRound(id) {
       siInputs[h].value = state.courseSI[h];
     }
   } else {
-    courseDefaultRadio.checked = true;
+    coursePresetSelect.value = 'default';
     customCourseFields.classList.add('hidden');
   }
   

@@ -102,18 +102,23 @@
           
           <div class="form-group">
             <label data-i18n="course_parameters">Параметры поля</label>
-            <div class="segmented-control">
-              <input type="radio" name="course-settings-type" id="course-default" value="default" checked>
-              <label for="course-default" data-i18n="default_course">По умолчанию</label>
-              
-              <input type="radio" name="course-settings-type" id="course-custom" value="custom">
-              <label for="course-custom" data-i18n="custom_course">Настроить поле</label>
-            </div>
+            <select id="course-preset-select" class="form-input select-input">
+              <option value="default" data-i18n="default_course">По умолчанию</option>
+              <option value="custom" data-i18n="custom_course">Настроить поле...</option>
+              <!-- Loaded dynamically -->
+            </select>
             
             <div id="custom-course-fields" class="custom-course-fields hidden">
+              <div class="preset-save-row">
+                <input type="text" id="preset-name-input" class="form-input" placeholder="Название поля (напр. Сколково)" data-i18n-placeholder="preset_name_placeholder">
+                <button type="button" id="btn-save-preset" class="btn btn-secondary" data-i18n="save_preset">
+                  <span>Сохранить</span>
+                </button>
+              </div>
+              
               <p class="fields-hint" data-i18n="custom_course_hint">Укажи Par и Stroke Index (SI) для лунок:</p>
               <div class="course-grid-header">
-                <span>Лунка</span>
+                <span data-i18n="hole_header">Лунка</span>
                 <span>Par</span>
                 <span>SI</span>
               </div>
